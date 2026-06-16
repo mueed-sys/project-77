@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* ── PROJECT 77 Design Tokens ─────────────────────── */
+@theme {
+  --color-black:     #000000;
+  --color-surface:   #080808;
+  --color-elevated:  #0f0f0f;
+  --color-green:     #00FFB2;
+  --color-cyan:      #00D1FF;
+  --color-warning:   #FFB800;
+  --color-danger:    #FF3D71;
+  --color-glass:     rgba(255,255,255,0.04);
+  --color-glass-md:  rgba(255,255,255,0.07);
+  --color-glass-hi:  rgba(255,255,255,0.12);
+  --color-border:    rgba(255,255,255,0.08);
+  --color-border-hi: rgba(255,255,255,0.16);
+  --color-muted:     rgba(255,255,255,0.45);
+  --color-dim:       rgba(255,255,255,0.25);
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Base ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: #000;
+  color: #fff;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background: #000;
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+::-webkit-scrollbar        { width: 4px; height: 4px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+::selection { background: rgba(0,255,178,0.25); }
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type="number"] { -moz-appearance: textfield; }
+
+.glass {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-md {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #00FFB2, #00D1FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
