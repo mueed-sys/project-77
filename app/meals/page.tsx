@@ -128,11 +128,16 @@ export default function MealsPage() {
   const [mealType, setMealType] = useState<MealType>('lunch')
   const [saving, setSaving] = useState(false)
 
-  // ── Load user + today's meals ─────────────────────────────────────────────
+  // ── Auto sign-in (anonymous) + load today's meals ────────────────────────
   useEffect(() => {
     async function init() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { window.location.href = '/login'; return }
+      let { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        // No session — create one anonymously, no login screen
+        const { data } = await supabase.auth.signInAnonymously()
+        user = data.user
+      }
+      if (!user) return
       setUserId(user.id)
       await loadMeals(user.id)
     }
