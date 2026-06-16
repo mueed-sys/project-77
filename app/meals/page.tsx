@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { getClient } from '@/lib/supabase'
+import { supabase, OWNER_ID } from '@/lib/supabase'
 import type { Meal, FoodProduct, MealType } from '@/lib/types'
 
 // ── OpenFoodFacts helpers ───────────────────────────────────────────────────
@@ -105,11 +105,7 @@ const MACRO_TARGETS = { calories: 1800, protein: 160, carbs: 150, fat: 60 }
 type View = 'list' | 'search' | 'detail'
 
 export default function MealsPage() {
-  const supabase = getClient()
   const cacheRef = useRef<Map<string, FoodProduct[]>>(new Map())
-
-  // Auth
-  const [userId, setUserId] = useState<string | null>(null)
 
   // Meals state
   const [meals, setMeals] = useState<Meal[]>([])
@@ -128,20 +124,9 @@ export default function MealsPage() {
   const [mealType, setMealType] = useState<MealType>('lunch')
   const [saving, setSaving] = useState(false)
 
-  // ── Auto sign-in (anonymous) + load today's meals ────────────────────────
+  // ── Load today's meals on mount ───────────────────────────────────────────
   useEffect(() => {
-    async function init() {
-      let { data: { user } } = await supabase.auth.getUser()
-      if (!user) {
-        // No session — create one anonymously, no login screen
-        const { data } = await supabase.auth.signInAnonymously()
-        user = data.user
-      }
-      if (!user) return
-      setUserId(user.id)
-      await loadMeals(user.id)
-    }
-    init()
+    loadMeals(OWNER_ID)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadMeals(uid: string) {
@@ -191,7 +176,7 @@ export default function MealsPage() {
 
   // ── Save meal ────────────────────────────────────────────────────────────
   async function saveMeal() {
-    if (!selected || !userId) return
+    if (!selected) return
     const g = Math.max(1, parseFloat(grams) || 100)
     const scale = g / 100
     setSaving(true)
@@ -199,7 +184,7 @@ export default function MealsPage() {
     const { data, error } = await supabase
       .from('meals')
       .insert({
-        user_id:   userId,
+        user_id:   OWNER_ID,
         name:      selected.name,
         calories:  +(selected.calories * scale).toFixed(2),
         protein:   +(selected.protein  * scale).toFixed(2),
