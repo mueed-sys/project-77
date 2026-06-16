@@ -4,31 +4,14 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, OWNER_ID } from '@/lib/supabase'
 import type { Meal, FoodProduct, MealType } from '@/lib/types'
 
-// ── OpenFoodFacts helpers ───────────────────────────────────────────────────
-
-function parseProduct(p: Record<string, unknown>): FoodProduct | null {
-  const n = p.nutriments as Record<string, number> | undefined
-  if (!n || !n['energy-kcal_100g']) return null
-  const name = (p.product_name as string | undefined)?.trim()
-  if (!name) return null
-  return {
-    id: (p.code ?? p.id ?? Math.random().toString()) as string,
-    name,
-    calories: Math.round(n['energy-kcal_100g']),
-    protein:  Math.round(n['proteins_100g']      ?? 0),
-    carbs:    Math.round(n['carbohydrates_100g']  ?? 0),
-    fat:      Math.round(n['fat_100g']            ?? 0),
-  }
-}
+// ── OpenFoodFacts (via server-side proxy to avoid CORS) ────────────────────
 
 async function fetchFoodResults(query: string): Promise<FoodProduct[]> {
-  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=20`
-  const res = await fetch(url)
+  const res = await fetch(`/api/food-search?q=${encodeURIComponent(query)}`)
   if (!res.ok) throw new Error('Search failed')
-  const data = await res.json() as { products?: unknown[] }
-  return (data.products ?? [])
-    .map(p => parseProduct(p as Record<string, unknown>))
-    .filter((p): p is FoodProduct => p !== null)
+  const data = await res.json() as { results?: FoodProduct[]; error?: string }
+  if (data.error) throw new Error(data.error)
+  return data.results ?? []
 }
 
 // ── Sub-components ───────────────────────────────────────────────────────────
