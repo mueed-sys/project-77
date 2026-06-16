@@ -33,13 +33,28 @@ export interface Workout {
   created_at: string
 }
 
+export interface UserProfile {
+  id: string
+  height_cm: number
+  age: number
+  sex: 'male' | 'female'
+  current_weight: number
+  goal_weight: number
+  target_date: string          // ISO date 'YYYY-MM-DD'
+  activity_factor: number
+  adjusted_maintenance: number | null
+  last_adjustment_date: string | null
+  created_at: string
+  updated_at: string
+}
+
 export interface FoodProduct {
   id: string
   name: string
   calories: number   // per 100g
-  protein: number    // per 100g
-  carbs: number      // per 100g
-  fat: number        // per 100g
+  protein: number
+  carbs: number
+  fat: number
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'

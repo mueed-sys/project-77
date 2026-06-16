@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, OWNER_ID } from '@/lib/supabase'
+import { BottomNav } from '@/components/BottomNav'
 import type { Meal, FoodProduct, MealType } from '@/lib/types'
 
 // ── OpenFoodFacts (via server-side proxy to avoid CORS) ────────────────────
@@ -445,6 +446,8 @@ export default function MealsPage() {
           </button>
         </div>
       )}
+
+      <BottomNav />
     </main>
   )
 }
